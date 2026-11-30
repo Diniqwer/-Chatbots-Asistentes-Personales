@@ -1,0 +1,44 @@
+{
+  "name": "My workflow 2",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f38fe999-f24c-4ebd-a22e-5ea4441398e8",
+      "name": "WhatsApp Trigger",
+      "webhookId": "-----------",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "------------",
+          "name": "WhatsApp OAuth account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "---------",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "----------"
+  },
+  "nodeGroups": [],
+  "id": "---------",
+  "tags": []
+}

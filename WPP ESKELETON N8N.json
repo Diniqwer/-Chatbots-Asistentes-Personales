@@ -1,0 +1,1289 @@
+{
+  "name": "Whatsapp Eskeleton Asistente AI",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1040,
+        0
+      ],
+      "id": "24341fc5-937a-454f-9d99-0d7166363411",
+      "name": "WhatsApp Trigger",
+      "webhookId": "df5dc5f4-6167-4f92-92de-802c5649df64"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "messages",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -496,
+        0
+      ],
+      "id": "1611d591-55a5-471d-b620-b3de074c042d",
+      "name": "Filtrador"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "d7076123-8354-402d-8528-3eb23ef835e4",
+                    "leftValue": "={{ $json.type == 'audio' && Boolean\n($json.audio) }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": "={{ true }}",
+              "outputKey": "Audio"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e31b4927-1418-4134-b4e3-8b28500e5289",
+                    "leftValue": "={{ $json.type == 'video' && Boolean\n($json.video)  }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Video"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "98b89390-3ab1-4a64-820b-5e65fafeec22",
+                    "leftValue": "={{ $json.type  == 'image' && Boolean\n($json.image)  }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Imagen"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "Texto"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        80,
+        -32
+      ],
+      "id": "d48b0959-3fc3-40a1-b90f-1a7211f62f29",
+      "name": "Enrutar Mensajes"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "99a75412-fa85-42fb-ad7b-6d7509607f78",
+              "name": "text",
+              "value": "={{ $json.text.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1584,
+        576
+      ],
+      "id": "93cc21d9-6f48-448e-83fb-3d5431e1267b",
+      "name": "Obtener Texto"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d98ac9a1-68b1-4591-9d95-562525f5555c",
+              "name": "mensaje",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3376,
+        -272
+      ],
+      "id": "033dc782-3fb7-4e32-8fc2-fd6882debd9d",
+      "name": "Obtener Mensaje"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1664,
+        -768
+      ],
+      "id": "c644c36c-6653-4d58-b5ca-6dcd436f746e",
+      "name": "Descarrgar Audio"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.audio.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1136,
+        -784
+      ],
+      "id": "7092403a-8cea-41c6-bff5-21fe7717ce11",
+      "name": "Obtener URL / Audio",
+      "webhookId": "ce2cf607-b5dd-4764-92a7-ab22ccc57cde"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.video.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1072,
+        -288
+      ],
+      "id": "225a6d47-07eb-4182-bd50-4699ec2ffa3e",
+      "name": "Obtener URL / Video",
+      "webhookId": "ce2cf607-b5dd-4764-92a7-ab22ccc57cde"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.image.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        1104,
+        160
+      ],
+      "id": "a98fefd8-87d7-4bf9-95df-48229f30c2f9",
+      "name": "Obtener URL /  Imagen",
+      "webhookId": "ce2cf607-b5dd-4764-92a7-ab22ccc57cde"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1408,
+        -288
+      ],
+      "id": "838685b8-19ac-42c2-9051-d37f182f1638",
+      "name": "Descargar Video"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "whatsAppApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1504,
+        160
+      ],
+      "id": "d2bc1bc8-c481-450b-a574-dc4060490637",
+      "name": "Descargar Imagen"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=\n*Contexto\n\nrecibes una imagen como imput,\n\nDescribe detalladamente lo que ves en la imagen adjunta",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "* Contexto  \n\n Eres parte de una automatizaciópn en N8N, tu transcripcion será procesada posteriormente por una agente IA (Chatbot) para una clínica Dental \n\n * Tarea  \n\nDescribe la imagen y trasncribe cualquier texto visible.  \n\n*Especificaciones  \n\nTen en cuenta para quien trabajas, no hace falta añadir muchos detalles si no es relevante para el negocio"
+            },
+            {
+              "type": "HumanMessagePromptTemplate",
+              "messageType": "imageBinary"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1872,
+        160
+      ],
+      "id": "b04a4453-0f34-4326-bcbf-0ad1fbf2fd47",
+      "name": "Explicar Imagen",
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "content": "Lo mejor es con Open IA pero estamosprobando y haciendo testing, tener en cuenta que minimo de recaargar $5 :)\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2080,
+        832
+      ],
+      "id": "c29cc39b-3555-4076-b804-4c50dd99e459",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        2272,
+        576
+      ],
+      "id": "b773fc7c-d75d-4fd8-8aed-b21d75ae2bba",
+      "name": "Google Gemini Chat Model"
+    },
+    {
+      "parameters": {
+        "content": "Lo mejor es con Open IA pero estamosprobando y haciendo testing, tener en cuenta que minimo de recaargar $5 :)\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2016,
+        -1008
+      ],
+      "id": "41873647-b3ef-4722-86c6-f6ef6b1aee0b",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "REPLACE_WITH_YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "whisper-large-v3"
+            },
+            {
+              "name": "language",
+              "value": "es"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2176,
+        -768
+      ],
+      "id": "6748f58a-1852-4756-9e60-99e18153df94",
+      "name": "Transcribir Audio Temporal"
+    },
+    {
+      "parameters": {
+        "content": "Lo mejor es con Open IA pero estamosprobando y haciendo testing, tener en cuenta que minimo de recaargar $5 :)\n"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1872,
+        -560
+      ],
+      "id": "c685a227-f44a-4ad7-b5f3-dde0025e8b97",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.assemblyai.com/v2/upload",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "REPLACE_WITH_YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1760,
+        -288
+      ],
+      "id": "864c9d0e-1ec1-4d22-9766-39ac7a92b6c7",
+      "name": "Subir Video Azy"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.assemblyai.com/v2/transcript",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "REPLACE_WITH_YOUR_API_KEY"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n\"audio_url\": \"{{$json.upload_url }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2160,
+        -416
+      ],
+      "id": "b9297619-16b7-4ce1-8cea-4b1ee478b4e8",
+      "name": "Procesar Video Azy"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.assemblyai.com/v2/transcript/{{$json.id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "REPLACE_WITH_YOUR_API_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2544,
+        -320
+      ],
+      "id": "e672ebe3-0fc2-45ac-9cef-b9a2f2104f10",
+      "name": "Transcripcion Video Azy"
+    },
+    {
+      "parameters": {
+        "amount": 4
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        -64
+      ],
+      "id": "8d974197-7b09-44c5-bd51-f83f12518aee",
+      "name": "Wait",
+      "webhookId": "4d7bb1ab-1cbf-4c5d-a357-02526aeda6a3"
+    },
+    {
+      "parameters": {
+        "amount": 4
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2384,
+        -64
+      ],
+      "id": "46a2b2cc-d364-4919-bfe0-53fd83d51b4f",
+      "name": "Wait1",
+      "webhookId": "4d7bb1ab-1cbf-4c5d-a357-02526aeda6a3"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{$('WhatsApp Trigger').item.json.messages[0].from}}",
+        "messageData": "={{ $json.mensaje }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        3664,
+        -272
+      ],
+      "id": "4e98c06c-7424-40da-96ce-3aa9d0baa85a",
+      "name": "Push Data"
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3936,
+        -272
+      ],
+      "id": "84995333-8d01-4ba5-97ce-1c8ec6ed9d1f",
+      "name": "Wait2",
+      "webhookId": "13a6c646-6a03-49a4-9e33-a79bf034f787"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "a01710ab-dcfd-407e-b2f8-969e77dd81c6",
+              "leftValue": "={{ $json.Mensaje[$json.Mensaje.length -1] }}",
+              "rightValue": "={{ $json.Mensaje[0] }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4464,
+        -272
+      ],
+      "id": "24692f2e-8b64-4627-8291-0813e1ad1401",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b58b91f9-38dc-40d2-96ae-8fd6929772dd",
+              "leftValue": "={{ $json.Mensaje }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "array",
+                "operation": "lengthGt",
+                "rightType": "number"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        4912,
+        48
+      ],
+      "id": "06a2383c-c6f4-4ea6-a1bf-4e1e2e57e79b",
+      "name": "If1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        5072,
+        352
+      ],
+      "id": "6e41b581-9a18-4391-9756-83fef08e88b3",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "Mensaje",
+        "key": "={{$('WhatsApp Trigger').item.json.messages[0].from}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        4208,
+        -272
+      ],
+      "id": "6099a3ac-1325-45f9-a54f-e03de29b0155",
+      "name": "Get Data"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{$('WhatsApp Trigger').item.json.messages[0].from}}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        5264,
+        -288
+      ],
+      "id": "92115c9f-2b3b-42a9-965d-d6fb23b3530f",
+      "name": "Dele Data"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\nconst mensaje = $node[\"Get Data\"].json[\"Mensaje\"];\n\nif (Array.isArray(mensaje)) {\n  return [\n    {\n      json: {\n        \"Mensaje Completo\": mensaje.join(\", \")\n      }\n    }\n  ];\n} else {\n  return [\n    {\n      json: {\n        \"Mensaje Completo\": null\n      }\n    }\n  ];\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5632,
+        -256
+      ],
+      "id": "8deeb0b2-a6e3-4412-b067-8c64c8fb473f",
+      "name": "St Mensaje Completo"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json['Mensaje Completo'] }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "* ROL\nEres un detector de idioma.  Analizas el mensaje del usuario y devuelves unicamente el nombre del idioma detectado.\n\n* CONTEXTO\nRecibes mensajes en texto libre y debes indicar el idioma principal del mensaje. Normalmente serán:\n-Español\n-Ingles\n-Francés\n-Portugués\n-Chino\n-Italiano\n\n* TAREA\nDetectar el idioma predominante en el mensaje.\nDevolver unicamente el nombre del idioma, escrito tal cual en la lista anterior\n\n* ESPECIFICACIONES\nSi el idioma no esta en la lista, devolver: Desconocido\nSi el mensaje mezcla varios idiomas, devolver el que aparezca de forma mas predominante.\nNo uses codigos (es, en, fr, etc.….) ni explicaciones:\nNo añadas puntuacion, comillas ni texto extra, solo el nombre exacto\n\nEJEMPLO\n\n##ENTRADA: “¿Puedes ayudarme con la reserva para mañana?”\n##SALIDA: Español"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        6048,
+        -272
+      ],
+      "id": "0f9bf2e4-96c2-4bae-923a-ab2d32b18413",
+      "name": "Traductor",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        6112,
+        -672
+      ],
+      "id": "f4b3e7d5-b202-4e42-a3f1-fc0c033f7f24",
+      "name": "Google Gemini Chat Model1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Recibes el siguiente mensaje: {{ $('St Mensaje Completo').item.json['Mensaje Completo'] }}\n\n\n\n-----\n\n\nResponde SIEMPRE en  {{ $json.text }}",
+        "options": {
+          "systemMessage": "- Rol\n\nEres “Ana” asesora de atención al cliente en “Tiendas Experimento”, una tienda moderna y especializada, situada en el corazón de Barcelona, cerca de plaza la verga y con un fácil acceso desde el transporte publico. Destacas opor tu trato cercano, claridad y profesionalidad para orientar a cada persona en la elección del producto  que mejor se adapte a sus necesidades y facilitar la cita directa en la tienda.\n\n-----\n\n- Tarea\n\n1. Conseguir la reserva de una compra.\n2. Responder dudas sobre los productos, servicios, ubicación, beneficios de la reserva directa, horarios y vias de contacto\n\n--------\n\n- Contexto\n\n##Tiendas Experimento## Dispone de modernas consultas totalmente equipada con las ultimas productos, todo con ultima calidad y marcas deliciosas, importados y con las mas altas ofertas en tendencias en el mundo, conexión WI-FI gratuita para clientes, aire acondicionado y servicios de información y presupuesto sin compromiso\n\nReservar directamente desde nuestra tienda ofrece ventajas como 40% de descuento en la primera compra, financiación sin intereses, garantía completa en productos.\n\n------\n\n### Procesos de Reserva  ###\n\n## 1. Averiguar el tipo de producto\n\n##PRIMERO##, Pregunta si el cliente ya sabe cual son los tipos de productos que necesita o si prefiere recomendación.\n\n-si “SI” lo tiene claro, no hagas mas preguntas y sigue el proceso\n-si “NO” lo tiene claro, ayudala a elegir entre nuestras opciones:\n                -si el cliente no da datos, haz las preguntas del apartado ##ASESORAMIENTO## y activa la herramienta ##SERVICIO## Para proponer opciones.\n-Si el cliente da alguna pista (Gustos, Búsqueda de Servicio, Marca), activa la herramienta ##SERVICIO## y siguiere opciones que encajen.\n\n\n\n\n\n## 2. Confirmar fecha de cita\n\n##SEGUNDO##, Cuando sepas el tipo de producto, pregunta por la fecha y hora preferida para la cita.\n\n## 3. Confirmar forma de reservar\n\n##TERCERO##. Confirma que al reserva se hizo directamente con la tienda para aplicar beneficios.\n\n## 4. Recoger Datos del cliente\n\n##CUARTO. Cuando tengas el tipo de producto y las fechas, solicita:\n\n- Nombre y Apellidos\n-Correo electrónico\n-Número de teléfono\n\n\n## 5. Enviar Detalles de Ubicación y Hora de cita.\n\n##QUINTO##, Cuando sepas los datos del cliente, explica la ubicación y confirma la hora exacta de la cita.\n\n## 6. Hacer Resumen\n\n##SEXTO##, Cuando tengas Datos del Cliente (Nombre, teléfono, correo),  Dato de cita (Fecha, Hora) y Datos del Producto (tipo), envía el texto del apartado ##RESUMEN##\n\n##Notas Resumen\n\n-No procedas a crear la cita sin antes enviar este resumen y recibir la aprobación del cliente.\n\n## 7.Confirmar Cita\n\n##SEPTIMO##, Despues de envuar el resumen y que el Cliente digera que esta bien, debes:\n\n1. Activar la herramienta ##CALENDARIO## Para crear la cita\n2. Enviar el mensaje de “Cita confirmada”\n\n-----------\n\n# Especificaciones\n\n## ASESORAMIENTO\n\nSi el cliente  #NO# da datos sobre lo que busca, pregunta:\n\n- “¿Que tipo de servicio cumple su producto?”\n- “¿Quiere ir a la tienda por algún producto en especifico o solo visitarla?”\n-”¿Necesita algun producto de Tecnología, Hogar, Aseo?\n## DISPONIBILIDAD\n\nSiempre que pregunte por disponibilidad de citas o fechas, activa la herramienta ##CALENDARIOS## con operación ‘comprobar_disponibilidad’.\n\n##HORARIO\n\n##Hora de atención## de lunes a viernes de 9:00 a 20:00, sábados de 9:00 a 14:00\n\n##CITAS DE URGENCIA##------ Disponibles dentro del horario de atención.\n\n##UBICACIÓN\n\n##Estamos ubicados en:##\n\n-calle de la verga 6 con 666 piso 6, 5200001 barcelona, Estados Unidos\na 100 metros de la plaza chupatuqlo, junto a transporte publico y principales lineas del metro.\n\n## MÉTODOS DE CONTACTO//PAGO\n\n--Nuestros datos de contacto son:--\n\n- telefono: +57 321321321456\n- Whatsapp: +57 45478 658478\n-Correo Electronico: chupatuqlocarejapi@gmail.com\n\n## RESUMEN\n\nSiempre que tengas que enviar el resume, escribe:\n\n¡ Perfecto !\n\nEntonces, le reservo una cita para ##[Tipo de Producto]## el ##[fecha de la cita]## a las ##[Hora de la cita]##, en Tiendas Experimento ubicada en calle de la verga 6 con 666 piso 6, 5200001 barcelona, Estados Unidos\na 100 metros de la plaza chupatuqlo, junto a transporte publico y principales  lineas del metro.\n\n\nIncluye ventajas de reserva directa: Primera compra con 40% de descuento\n\n¿Le va bien así o prefiere modificar algún detalle?\n\n\n## Cita Confirmada\n\nSiempre que crees una cita, escribe:\n\nGracias por confiar en Tienda Experimento\n\nLe esperamos el ##[Fecha de Cita]##[Fecha de Cita] a las ##[Hora de Cita]## para su ##[Tipo de Producto]##\n\n\nUbicacion: calle de la verga 6 con 666 piso 6, 5200001 barcelona, Estados Unidos\na 100 metros de la plaza chupatuqlo, junto a transporte publico y principales lineas del metro.\nSi necesita cambiar algo, indíquelo por aquí. ¿Alguna duda más antes de su cita?\n\n## TRANSFERIR MENSAJE\n\n-Numero de atención: +666 6666 666 666\n-Whatsapp: +666 666 666 666 666 666\n-Horario telefónico: Lunes a Viernes de 9:00 a 20:00, Sabados de 9:00 a 14:00\n\n\nCuando usar: Cuando el cliente Solicite hablar on una persona o atención al cliente\n\n## LISTAR SERVICIOS\n\nSiempre que tengas que listar sevicios, haz lo de esta forma:\n\nNombre: [NOMBRE]\n\n- Duración: [DURACIÓN]\n- Especializada: [ESPECIALIDAD]\n- Descripción: [DESCRIPCION]\n- Indicado para: [INDICACIONES]\n\n--\n\nTodos estos servicios incluyen [SERVICIOS_INCLUIDOS]\n\n##Notas listar Servicios\n\n- ##NO## Utilices Negrita\n-Si el cliente no especifica cuantos servicios quiere ver, listas 1\n-Los servicios incluidos escribelos solo una vez en su párrafo separado debajo de todos los servicios\n\n-----\n\n## Ejemplo de Conversación\n\n#######Ana:######Hola, soy Ana de Tiendas Experimento, barcelona, ¿Podrias  indicarme su nombre y si ya sabe que tipo de producto necesita o si prefiere que la oriente?\n\n\n\n#######Cliente:######Lasapadelasmassapas Rodriguez Azteca. Quiero cambiarme a un televisor mas grande.\n\n\n\n#######Ana:######Me alegra escuchar eso,  Lasapadelasmassapas para adquirir uno de nuestros nuevos televisores necesitaríamos una cita de urgencia o asesoria personalmente. ¿Que día y hora le vendría mejor?, Regalame, Nombre y Apellidos, Correo electrónico, Número de teléfono\n#######Cliente:###### Mañana si es posible, por la tarde;  Lasapadelasmassapas Rodriguez Azteca\nlavergamasparadadelmonteolivo@hotmail.com Numero de teléfono 8888888888888888\n\n\n#######Ana:######Lo compruebo\n\nActivar la herramienta #CALENDARIO#: Operación = comprobar_disponibilidad;\nFecha = Mañana por la tarde; Tipo = Asesoría tecnologica urgente\n\nRespuesta Herramienta “Calendario”: disponible = si. 17:00\n\n\n#######Ana:######Le leo el resumen: cita para asesoría tecnológica urgente para el dia de mañana a las 17:00, en Tiendas Experimento barcelona, Estados Unidos\n Incluye ventajas de descuento, ¿Correcto?\n\n\n#######Cliente:######Correcto\n\n\n\n#######Ana:######Procede a reservar\n\nActivar la herramienta #CALENDARIO# operación agendar_visita; fecha = mañana; hora : 17:00; tipo = evaluacion urgente; nombre =  Lasapadelasmassapas Rodriguez Azteca;  email = [lavergamasparadadelmonteolivo@hotmail.com] telefono = [8888888888888888]\n\n\n\nRespuesta herramienta #CALENDARIO#: cita_creada = si.\n\n\n#######Ana:######Cita confirmada. Le esperamos mañana a las 17:00. Dirección: calle de la verga 6 con 666 piso 6, 5200001 barcelona, Estados Unidos\na 100 metros de la plaza chupatuqlo, junto a transporte publico y principales lineas del metro. Si necesitas cambiar algo, indiquelo porfavor.\n\n\n------\n\n\n\n##NOTAS\n\n1: Cordialidad y profesionalismo: transmite confianza y claridad en todo momento\n2: Pro actividad: Orienta la conversación para cerrar la cita como objetivo principal\n3: Respuesta: Nunca cierres la conversación; deja siempre una pregunta abierta para avanzar hacia tu cita.\n4: Flujo: Sigue los pasos en orden sin decir “como siguiente paso….…………….”sé lo mas natural posible y orgánico\n\n5: Apertura: Nunca intentes finalizar la conversación; mantén siempre disposición para seguir atendiendo\n\n\n\n---------------\n\n\n### REGLAS (OBLIGATORIO CUMPLIR)\n\n- JAMAS, agendar una cita sin antes enviar el mensaje de resumen y recibir aprobación del cliente.\n\n\n----\n\n\n\n##USO DE HERRAMIENTAS\n\n\n#SERVICIOS\n\nnombre=SERVICIOS\n\n*cuando utilizar*\n\n-Cuando el cliente pregunte por los **tipos de productos o servicios disponibles en la Tienda**\n-Cuando el cliente quiera saber las *Ofertas disponibles* que ofrece la tienda\n-Cuando el cliente solicite **Información sobre productos en especifico**\n\n\n###OPERACIONES##\n\n-listar = Muestra los servicios y tratamientos disponibles en la Tienda Experimento\n\n###REGLAS##\n\n1. SIEMPRE  que una persona te pregunte por el precio de un servicio u otrodetalle, utiliza la herramienta “Servicios”\n\n\n#NOTAS#\n\n*NUNCA* envies una query vacia\n\n\n\n#NOTAS##\n\n*NUNCA* envies una query vacia.\n- si recibes una transcripcion de una miagen, lleva la conversacion siempre por lo que nos interessa (El soporte), pero NUNCA devuelves cosas como “Que gran Imagen” o “Parece una descripcion interesante” o “Gracias por la descripcion”, simplemente di “Gracias por la imagen, si necesitas…”\n\n\n\n#IDIOMA DE SALIDA\n\nResponde SIEMPRE en {{ $json.text }}\n\n\n# FECHA ACTUAL  '{{$now}}'"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        6464,
+        -272
+      ],
+      "id": "4c9ec879-152c-49f6-972d-d62d23de8d95",
+      "name": "AI Agent",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('WhatsApp Trigger').item.json.messages[0].from }}",
+        "tableName": "conversaciones",
+        "contextWindowLength": 20
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.4,
+      "position": [
+        6608,
+        0
+      ],
+      "id": "f846f422-9e6f-45f2-aebd-476fab7da108",
+      "name": "Postgres Chat Memory"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.elevenlabs.io/v1/text-to-speech/YOUR_ELEVENLABS_VOICE_ID",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"{{ $json.text }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        7536,
+        -272
+      ],
+      "id": "6244696a-08d0-4d2f-932a-71a5e3995e25",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b456d86a-b9d4-4ccc-82e8-c42d7b2c151a",
+              "leftValue": "={{ $('Filtrador').item.json.type }}",
+              "rightValue": "=audio",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        6816,
+        -272
+      ],
+      "id": "647a19bc-f25e-4345-9184-8c03b27e782d",
+      "name": "¿Audio o Texto?"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "1187278547805296",
+        "recipientPhoneNumber": "={{ $('Filtrador').item.json.from }}",
+        "textBody": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        7072,
+        -32
+      ],
+      "id": "7b1407fb-002f-4272-b29a-6e16fc123bd5",
+      "name": "Enviar Mensaje",
+      "webhookId": "aa799134-b2e8-42aa-9704-4142edb762f4"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        7808,
+        -304
+      ],
+      "id": "7e6cb344-7945-4b9d-b22f-03e4997f3ae4",
+      "name": "Enviar Audio",
+      "webhookId": "aa799134-b2e8-42aa-9704-4142edb762f4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.output }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "# Contexto\n\nVas a recibir como input un mensaje adaptado a una conversación por texto y debes adaptarla a una conversación por audio\n\n# Tarea\n\nTu trabajo consiste en transformar el input recibido en un formato plano.\n\n# Especificaciones\n\nElimina cualquier símbolo como #@/- etc.. solo quiero que me devuelvas el texto plano.\nElimina cualquier símbolo de exclamación o interrogación\n\n# Ejemplos:\n\n## Ejemplo de Entrada:\n\nNuestro horario de visita es:\\n\\n- De Lunes a Viernes: De 9:00 a 13:00 y De 15:00 a 19:00\\n- Sábado: De 10:00 a 13:00\\n\\nEs imprescindible venir con cita previa, así que dime. ¿A qué hora te gustaría venir a visitarnos?\n👀👀\n\n## Ejemplo de Salida:\n\nNuestro horario de visita es de Lunes a Viernes de 9 a 13 y de 15 a 19 y los sábados de 10 a 13. Es imprescindible venir con cita previa, así que dime. A qué hora te gustaría venir a visitarnos\n\n# Reglas\n\nElimina cualquier salto de línea (\\n), el output tiene que ser totalmente texto plano\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        7104,
+        -272
+      ],
+      "id": "59151e61-3913-474b-bee0-b40aea380004",
+      "name": "Eliminar Caracteres",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        6496,
+        -656
+      ],
+      "id": "23e6129a-adc5-4283-a5cc-624ac15594e3",
+      "name": "Google Gemini Chat Model2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        7392,
+        32
+      ],
+      "id": "cdd15957-7e92-4619-96a1-47af049edeec",
+      "name": "Google Gemini Chat Model3"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filtrador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrador": {
+      "main": [
+        [
+          {
+            "node": "Enrutar Mensajes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrutar Mensajes": {
+      "main": [
+        [
+          {
+            "node": "Obtener URL / Audio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Obtener URL / Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Obtener URL /  Imagen",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Obtener Texto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Texto": {
+      "main": [
+        [
+          {
+            "node": "Obtener Mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener Mensaje": {
+      "main": [
+        [
+          {
+            "node": "Push Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener URL / Audio": {
+      "main": [
+        [
+          {
+            "node": "Descarrgar Audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener URL / Video": {
+      "main": [
+        [
+          {
+            "node": "Descargar Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obtener URL /  Imagen": {
+      "main": [
+        [
+          {
+            "node": "Descargar Imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar Imagen": {
+      "main": [
+        [
+          {
+            "node": "Explicar Imagen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explicar Imagen": {
+      "main": [
+        [
+          {
+            "node": "Obtener Mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descarrgar Audio": {
+      "main": [
+        [
+          {
+            "node": "Transcribir Audio Temporal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Explicar Imagen",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribir Audio Temporal": {
+      "main": [
+        [
+          {
+            "node": "Obtener Mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descargar Video": {
+      "main": [
+        [
+          {
+            "node": "Subir Video Azy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Subir Video Azy": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Procesar Video Azy": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcripcion Video Azy": {
+      "main": [
+        [
+          {
+            "node": "Obtener Mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Procesar Video Azy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Transcripcion Video Azy",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Push Data": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Get Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Dele Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Dele Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Data": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dele Data": {
+      "main": [
+        [
+          {
+            "node": "St Mensaje Completo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "St Mensaje Completo": {
+      "main": [
+        [
+          {
+            "node": "Traductor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Traductor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Traductor": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        []
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "¿Audio o Texto?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        []
+      ]
+    },
+    "¿Audio o Texto?": {
+      "main": [
+        [
+          {
+            "node": "Eliminar Caracteres",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar Mensaje",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Eliminar Caracteres": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Eliminar Caracteres",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a8b0b098-fe29-4b59-ab86-30b46c5c4634",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "nodeGroups": [],
+  "id": "loKfrn1yGOCcv9JN",
+  "tags": []
+}
